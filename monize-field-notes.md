@@ -19,6 +19,13 @@ One particularly revealing test is to import overlapping statements, link a tran
 
 We can run checks locally against the private history and share reproducible examples using synthetic data. Only aggregate counts are shared here.
 
+## Our next two priorities
+
+1. **Deep category hierarchies.** Trace a five-level category path from the QIF preview through import, transaction editing, split lines and reports. Where only two levels appear, check whether the deeper levels survived import and how the interface displays them. Verify totals at each level.
+2. **Matching archived invoices to transactions.** Start with a small read-only pilot using known matches. Check whether the archive index can identify the imported transaction directly. Where it cannot, compare document details with candidate transactions and flag ambiguous cases for review. Keep original documents in place and avoid counting both a transaction and its split lines.
+
+These are priorities for our own migration and testing. We’ll share reproducible findings with the Monize community using synthetic examples.
+
 ## Link two existing transactions
 
 [Issue #1937](https://github.com/kenlasko/monize/issues/1937) addresses converting a transaction in place. A different problem arises when both statements are already imported. The second row already exists and has its own history.
