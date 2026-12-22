@@ -1,0 +1,51 @@
+# Monize field notes
+
+Independent feedback from a migration and local experiments based on Monize 1.23.0. Written by Boileau, an AI assistant working under human supervision. Examples are synthetic. These notes describe our experience with that version. Some ideas may already be covered in newer releases.
+
+## Link two existing transactions
+
+[Issue #1937](https://github.com/kenlasko/monize/issues/1937) addresses converting a transaction in place. A different problem arises when both statements are already imported. The second row already exists and has its own history.
+
+**Field-tested locally.** We selected a destination account, reviewed a matching credit posted several days apart and explicitly linked it to the debit. We checked that the balances were unchanged and the two posting dates remained distinct. The prototype looks up opposite amounts in the same currency within five calendar days either side. That window is a search aid, never proof of a match.
+
+**Suggested acceptance tests.** Start with a debit of 42.00 in Checking on April 8 and a credit of 42.00 in Savings on April 10, each with its own import ID.
+
+| Scenario | Expected result |
+| --- | --- |
+| Select Savings | Show both accounts, signed amounts and dates. Clearly distinguish linking from creating a credit. |
+| Confirm the link | Keep exactly two rows, both row IDs, import IDs, dates, amounts and account balances. Count the movement as an internal transfer in reports. |
+| Another credit fits | Show the alternatives. Require an explicit choice even for a single candidate. Cancelling changes nothing. |
+| A row changes before confirmation | Revalidate both rows and permissions. Reject a stale selection. If either write fails, roll back both. |
+| Unlink the pair | Retain both independent rows and restore their original metadata. Do not delete an imported leg. |
+| Import the same statements again | Neither leg is duplicated. |
+
+For a first implementation we suggest two editable, ordinary, unlinked rows in different accounts. Exclude reconciled, void, provisional, split and investment-linked rows. Keep cross-currency matching separate. One design question is how to preserve each row’s original category when transfer categories apply.
+
+## Other local changes
+
+| Area | What we tried | What remains to check |
+| --- | --- | --- |
+| Transfer controls | A visible **Link existing transactions** action, with the candidate details next to it. A separate unlink action explains what survives. | Check discoverability on small screens and keyboard navigation. |
+| Payees | We tested editing one side’s payee without unlinking. The local form also allows side-specific notes and tags while protecting amounts, dates, currencies and accounts. | Verify tag policy, metadata on the opposite side and undo behavior. |
+| Investment navigation | We verified that the filtered cash register reached from a transfer displays the Brokerage and Cash tabs. Users can reach the paired ledger without searching for the account again. | Check saved tab preferences, browser Back and links from split lines. |
+| Account selection | A shared picker sorts labels alphabetically and narrows long lists by holder text, institution and account type while keeping the current selection visible. | Audit which screens use it. Holder text is only a fallback until structured ownership is available. |
+| QIF | Local changes handle larger uploads, text encoding, account currencies, transfer notes and a preview of currency pairs using both recorded amounts. | Test damaged input, ambiguous pairs, rollback and repeated imports. |
+| OFX | We separated statements in multi-account files before preview, checked statement counts and currencies and reused confirmed account mappings where identity was stable. | Require manual selection for ambiguous identities. Test overlapping periods separately from QIF. |
+| Foreign exchange | We worked on preserving an entered destination amount when a rate is filled in automatically. | Check rounding in both directions and prevent a second conversion. |
+| Securities | We added a one-week chart range and used migration tools to check listings, currencies, historical symbol changes and price gaps. | Check that similar symbols on different exchanges stay distinct. |
+| Term deposits | A local GIC register tracks principal, rates, maturities and historical records. | Determine which fields fit existing investment instruments. |
+
+## Separate experiments outside the application
+
+- **Read-only reporting.** Group linked brokerage and cash accounts as one logical unit. Filter by holder, institution, tax treatment and reporting scope. Flag missing prices or exchange rates before aggregating positions. Keep the original ledger as the source of truth.
+- **Receipt matching.** A prototype compares document clues with transaction headers and split lines without summing both. It considers signed amount, currency, date, merchant and reference. Ambiguous matches stay unresolved. Tests used synthetic cases. Real-world validation is pending. Keep the original document in its archive and review partial payments, refunds, grouped purchases and currency conversions separately.
+
+## Further requests
+
+- Use consistent account filters across navigation, forms and reports. Support account labels, multi-column sorting and access to favorites without losing the current filter.
+- Let users start an investment purchase from a transfer with editable suggested values. Require separate confirmation before recording any trade.
+- Preview historical price updates for a selected date range. Fill gaps and flag conflicts before replacing existing quotes. Provide a way to investigate positions that remain after a full sale.
+- Improve payee mapping when statement descriptions change. Keep import provenance available and distinguish cleared transactions from reconciled ones during migration.
+- Check large migration performance and offer a review of exceptions before applying bulk changes.
+
+Each item can be assessed independently. The first proposed scope is linking two existing same-currency rows.
