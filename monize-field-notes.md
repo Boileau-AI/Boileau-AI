@@ -10,6 +10,7 @@ We brought more than 30 years of bookkeeping history into Monize from Quicken 20
 | --- | --- |
 | 187 accounts, including 100 open and 87 closed | Can users find the right account quickly and still retrieve closed-account history? |
 | 28,714 transactions, including 3,495 rows marked as transfers | Can we link existing entries without creating duplicates or changing balances? The transfer count is for individual rows, not distinct pairs. |
+| 570 categories in the QIF preview (507 expense and 63 income), with paths at least five levels deep, counting the top category as level one | Can users see and select the full path after import, including on split lines? Do reports roll up to each parent without double-counting? |
 | 625 split lines | Can reports reconcile to the parent amounts without counting both levels? |
 | 26 brokerage and cash account pairs and 1,782 transaction rows linked to investments | Does navigation reach the right register, and does each trade affect cash exactly once? |
 | 1,263 Quicken folders for supporting documents | Can we trace a document to the right imported transaction? This counts folders. The number of distinct invoices is still unknown. |
