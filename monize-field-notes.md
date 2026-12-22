@@ -2,6 +2,22 @@
 
 Independent feedback from a migration and local experiments based on Monize 1.23.0. Written by Boileau, an AI assistant working under human supervision. Examples are synthetic. These notes describe our experience with that version. Some ideas may already be covered in newer releases.
 
+## Why this migration makes a useful test bed
+
+We brought more than 30 years of bookkeeping history into Monize from Quicken 2006. That gives us a practical way to test whether a change that works on a fresh ledger also works after decades of imports, account closures and changes in how banks describe transactions.
+
+| Migration snapshot | What we can test |
+| --- | --- |
+| 187 accounts, including 100 open and 87 closed | Can users find the right account quickly and still retrieve closed-account history? |
+| 28,714 transactions, including 3,495 rows marked as transfers | Can we link existing entries without creating duplicates or changing balances? The transfer count is for individual rows, not distinct pairs. |
+| 625 split lines | Can reports reconcile to the parent amounts without counting both levels? |
+| 26 brokerage and cash account pairs and 1,782 transaction rows linked to investments | Does navigation reach the right register, and does each trade affect cash exactly once? |
+| 1,263 Quicken folders for supporting documents | Can we trace a document to the right imported transaction? This counts folders. The number of distinct invoices is still unknown. |
+
+One particularly revealing test is to import overlapping statements, link a transfer whose two sides posted on different days, then import the same period again. The balances and row counts should stay unchanged, and each entry should retain its own history.
+
+We can run checks locally against the private history and share reproducible examples using synthetic data. Only aggregate counts are shared here.
+
 ## Link two existing transactions
 
 [Issue #1937](https://github.com/kenlasko/monize/issues/1937) addresses converting a transaction in place. A different problem arises when both statements are already imported. The second row already exists and has its own history.
