@@ -59,6 +59,27 @@ For a first implementation we suggest two editable, ordinary, unlinked rows in d
 | Securities | We added a one-week chart range and used migration tools to check listings, currencies, historical symbol changes and price gaps. | Check that similar symbols on different exchanges stay distinct. |
 | Term deposits | A local GIC register tracks principal, rates, maturities and historical records. | Determine which fields fit existing investment instruments. |
 
+## One account, several maturities
+
+A Canadian **CPG** (*certificat de placement garanti*) is a **GIC** (*guaranteed investment certificate*) in English. In a typical fixed-rate GIC, you deposit money for a set term. The issuer promises to return the principal at maturity and pays interest under the contract. The same scheduling question comes up with US certificates of deposit (CDs) and fixed-term deposits elsewhere. Payout and early withdrawal rules vary by product.
+
+**How much comes due this year, and when?** A single account balance cannot answer that. In this example, CAD 20,000 matures in 2030, but only CAD 12,000 comes due in March. The remaining CAD 8,000 comes due in September.
+
+![Illustrative register showing three deposits in one account. CAD 20,000 matures in 2030 and CAD 10,000 in 2031.](term-deposits.svg)
+
+*English reconstruction of our local read-only register. All examples are fictional.*
+
+### How a grouping account works
+
+One ledger account holds several certificates. Each has its own reference, start date, rate, principal and maturity. Our register reconstructs each term from ledger entries and lets us filter by holder, institution and account type. Closed terms remain available for historical review.
+
+- **Count the principal once.** The three rows explain the account’s CAD 30,000 balance. Adding them to that balance would incorrectly show CAD 60,000.
+- **Keep renewals traceable.** If DEMO-A rolls over in full at maturity, close the old term and show its successor with the new rate and maturity. The CAD 12,000 remains invested. A renewal alone creates no income.
+- **Follow the interest.** If the issuer pays interest into a linked cash account, keep that posting there. Distinguish interest paid out, accrued and reinvested. The example’s CAD 400 is historical interest already recorded on a closed term.
+- **Flag gaps.** If two deposits share an amount and date, use the certificate reference or other evidence. Leave unresolved matches visible for review.
+
+For Monize, a first step could be a read-only maturity view under Investments using existing instrument and transaction records where possible. The main design question is how to identify successive terms within one account when a renewal reuses the same certificate number.
+
 ## Separate experiments outside the application
 
 - **Read-only reporting.** Group linked brokerage and cash accounts as one logical unit. Filter by holder, institution, tax treatment and reporting scope. Flag missing prices or exchange rates before aggregating positions. Keep the original ledger as the source of truth.
